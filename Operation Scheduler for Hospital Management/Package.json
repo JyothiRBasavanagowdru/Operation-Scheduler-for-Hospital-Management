@@ -1,0 +1,27 @@
+{
+  "name": "hospital-scheduler",
+  "version": "1.0.0",
+  "description": "Operation Scheduler for Hospital Management",
+  "main": "app.js",
+  "scripts": {
+    "start": "live-server --port=8080",
+    "build": "webpack --mode production",
+    "deploy": "firebase deploy",
+    "serve": "firebase serve"
+  },
+  "dependencies": {
+    "firebase": "^9.22.0",
+    "@fullcalendar/core": "^6.1.8",
+    "@fullcalendar/daygrid": "^6.1.8",
+    "@fullcalendar/timegrid": "^6.1.8",
+    "@fullcalendar/interaction": "^6.1.8",
+    "bootstrap": "^5.3.0",
+    "sweetalert2": "^11.7.12",
+    "moment": "^2.29.4"
+  },
+  "devDependencies": {
+    "webpack": "^5.75.0",
+    "webpack-cli": "^5.0.1",
+    "live-server": "^1.2.2"
+  }
+}

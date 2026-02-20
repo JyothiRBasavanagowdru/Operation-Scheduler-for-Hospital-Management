@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Operation Scheduler</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <link href='https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.8/main.min.css' rel='stylesheet' />
+    <link href='https://cdn.jsdelivr.net/npm/@fullcalendar/daygrid@6.1.8/main.min.css' rel='stylesheet' />
+    <link href='https://cdn.jsdelivr.net/npm/@fullcalendar/timegrid@6.1.8/main.min.css' rel='stylesheet' />
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="bi bi-hospital"></i> 
+                Operation Scheduler - Hospital Management System
+            </span>
+            <div class="d-flex">
+                <button class="btn btn-light me-2" id="dashboardBtn">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </button>
+                <div id="authSection">
+                    <button class="btn btn-light" id="loginBtn">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container-fluid mt-3">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3">
+                <!-- Quick Stats -->
+                <div class="card mb-3">
+                    <div class="card-header bg-info text-white">
+                        <i class="bi bi-bar-chart"></i> Today's Overview
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <h5 id="totalSurgeries">0</h5>
+                                <small>Total</small>
+                            </div>
+                            <div class="col-4">
+                                <h5 id="completedSurgeries">0</h5>
+                                <small>Completed</small>
+                            </div>
+                            <div class="col-4">
+                                <h5 id="pendingSurgeries">0</h5>
+                                <small>Pending</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Operation Theaters List -->
+                <div class="card mb-3">
+                    <div class="card-header bg-success text-white">
+                        <i class="bi bi-door-open"></i> Operation Theaters
+                        <button class="btn btn-sm btn-light float-end" data-bs-toggle="modal" data-bs-target="#addOTModal">
+                            <i class="bi bi-plus"></i>
+                        </button>
+                    </div>
+                    <div class="card-body" id="otList">
+                        <div class="list-group" id="otListContainer">
+                            <!-- OT items will be dynamically added here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Doctors Availability -->
+                <div class="card mb-3">
+                    <div class="card-header bg-warning">
+                        <i class="bi bi-person-badge"></i> On-Call Doctors
+                    </div>
+                    <div class="card-body" id="doctorList">
+                        <div class="list-group" id="doctorListContainer">
+                            <!-- Doctor items will be dynamically added here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="col-md-9">
+                <!-- Calendar View -->
+                <div class="card mb-3">
+                    <div class="card-header bg-primary text-white">
+                        <i class="bi bi-calendar"></i> Surgical Schedule
+                        <div class="btn-group float-end" role="group">
+                            <button class="btn btn-sm btn-light" id="calendarToday">Today</button>
+                            <button class="btn btn-sm btn-light" id="calendarPrev">Prev</button>
+                            <button class="btn btn-sm btn-light" id="calendarNext">Next</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="calendar"></div>
+                    </div>
+                </div>
+
+                <!-- Schedule Management -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-secondary text-white">
+                                <i class="bi bi-plus-circle"></i> Schedule Surgery
+                            </div>
+                            <div class="card-body">
+                                <form id="surgeryForm">
+                                    <div class="mb-3">
+                                        <label class="form-label">Patient Name</label>
+                                        <input type="text" class="form-control" id="patientName" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Surgery Type</label>
+                                        <select class="form-select" id="surgeryType" required>
+                                            <option value="">Select Type</option>
+                                            <option value="Cardiac">Cardiac Surgery</option>
+                                            <option value="Orthopedic">Orthopedic Surgery</option>
+                                            <option value="Neurology">Neurology</option>
+                                            <option value="General">General Surgery</option>
+                                            <option value="Emergency">Emergency</option>
+                                        </select>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col">
+                                            <label class="form-label">Date</label>
+                                            <input type="date" class="form-control" id="surgeryDate" required>
+                                        </div>
+                                        <div class="col">
+                                            <label class="form-label">Duration (hrs)</label>
+                                            <input type="number" class="form-control" id="duration" min="0.5" max="12" step="0.5" required>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col">
+                                            <label class="form-label">Operation Theater</label>
+                                            <select class="form-select" id="otSelect" required>
+                                                <option value="">Select OT</option>
+                                            </select>
+                                        </div>
+                                        <div class="col">
+                                            <label class="form-label">Surgeon</label>
+                                            <select class="form-select" id="surgeonSelect" required>
+                                                <option value="">Select Surgeon</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col">
+                                            <label class="form-label">Start Time</label>
+                                            <input type="time" class="form-control" id="startTime" required>
+                                        </div>
+                                        <div class="col">
+                                            <label class="form-label">Priority</label>
+                                            <select class="form-select" id="priority">
+                                                <option value="routine">Routine</option>
+                                                <option value="urgent">Urgent</option>
+                                                <option value="emergency">Emergency</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="bi bi-calendar-plus"></i> Schedule Surgery
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-info text-white">
+                                <i class="bi bi-list-check"></i> Today's Schedule
+                            </div>
+                            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                                <div id="todaySchedule">
+                                    <!-- Today's surgeries will be listed here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    
+    <!-- Add OT Modal -->
+    <div class="modal fade" id="addOTModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Operation Theater</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="otForm">
+                        <div class="mb-3">
+                            <label class="form-label">OT Number</label>
+                            <input type="text" class="form-control" id="otNumber" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Specialization</label>
+                            <select class="form-select" id="otSpecialization" required>
+                                <option value="General">General</option>
+                                <option value="Cardiac">Cardiac</option>
+                                <option value="Orthopedic">Orthopedic</option>
+                                <option value="Neurology">Neurology</option>
+                                <option value="Emergency">Emergency</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Equipment Available</label>
+                            <textarea class="form-control" id="otEquipment" rows="2"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Operating Hours</label>
+                            <div class="row">
+                                <div class="col">
+                                    <input type="time" class="form-control" id="otStartTime" value="08:00">
+                                </div>
+                                <div class="col">
+                                    <input type="time" class="form-control" id="otEndTime" value="20:00">
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveOTBtn">Save OT</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Doctor Modal -->
+    <div class="modal fade" id="addDoctorModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Doctor</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="doctorForm">
+                        <div class="mb-3">
+                            <label class="form-label">Doctor Name</label>
+                            <input type="text" class="form-control" id="doctorName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Specialization</label>
+                            <select class="form-select" id="doctorSpecialization" required>
+                                <option value="Cardiac Surgeon">Cardiac Surgeon</option>
+                                <option value="Orthopedic Surgeon">Orthopedic Surgeon</option>
+                                <option value="Neurosurgeon">Neurosurgeon</option>
+                                <option value="General Surgeon">General Surgeon</option>
+                                <option value="Anesthesiologist">Anesthesiologist</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Weekly Hours</label>
+                            <input type="number" class="form-control" id="weeklyHours" value="40" min="1" max="60">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Working Days</label>
+                            <div class="row">
+                                <div class="col">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="Mon" id="dayMon" checked>
+                                        <label class="form-check-label">Mon</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="Tue" id="dayTue" checked>
+                                        <label class="form-check-label">Tue</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="Wed" id="dayWed" checked>
+                                        <label class="form-check-label">Wed</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="Thu" id="dayThu" checked>
+                                        <label class="form-check-label">Thu</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="Fri" id="dayFri" checked>
+                                        <label class="form-check-label">Fri</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="Sat" id="daySat">
+                                        <label class="form-check-label">Sat</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="Sun" id="daySun">
+                                        <label class="form-check-label">Sun</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveDoctorBtn">Add Doctor</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+    <script src='https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.8/index.global.min.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/@fullcalendar/daygrid@6.1.8/index.global.min.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/@fullcalendar/timegrid@6.1.8/index.global.min.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/@fullcalendar/interaction@6.1.8/index.global.min.js'></script>
+    <script type="module" src="app.js"></script>
+</body>
+</html>
